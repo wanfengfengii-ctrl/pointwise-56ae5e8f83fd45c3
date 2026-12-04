@@ -5,6 +5,7 @@ from archive.origins import ArchivedOrigin, freeze_origin
 from edition.history import EditionHistory
 from manuscript.drafts import encode
 from manuscript.segments import DomainError
+from reply.origins import REPLY_KINDS, ArchivedReplyOrigin
 
 
 @dataclass(frozen=True)
@@ -20,7 +21,11 @@ class BookEntry:
     @classmethod
     def from_payload(cls, payload):
         data = dict(payload)
-        data['origin'] = ArchivedOrigin(**data['origin'])
+        origin_data = data['origin']
+        if origin_data.get('kind') in REPLY_KINDS:
+            data['origin'] = ArchivedReplyOrigin(**origin_data)
+        else:
+            data['origin'] = ArchivedOrigin(**origin_data)
         return cls(**data)
 
 

@@ -8,6 +8,7 @@ from manuscript.calls import resolve_call_site
 from production.breaks import find_break, mark_reported
 from production.handoffs import authorize_handoff
 from production.plan import RunningPlanStore
+from reply.pending import require_no_pending
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ def advance(db, session, request, role):
     sessions = SessionStore(db)
     state = sessions.load(session)
     require_running(state)
+    require_no_pending(db, session)
     invocations = InvocationStore(db)
     frames = invocations.active_frames(session)
     frame = frames[-1] if frames else None

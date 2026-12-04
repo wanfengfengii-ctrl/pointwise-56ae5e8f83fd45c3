@@ -12,6 +12,7 @@ from manuscript.segments import DomainError, ReadingPoint, TextOrigin
 from production.breaks import find_break
 from production.handoffs import authorize_handoff
 from production.plan import RunningPlanStore
+from reply.pending import require_no_pending
 
 
 @dataclass(frozen=True)
@@ -93,6 +94,7 @@ def enter_invocation(db, session, request, role, call):
     sessions = SessionStore(db)
     state = sessions.load(session)
     require_running(state)
+    require_no_pending(db, session)
     invocations = InvocationStore(db)
     frames = invocations.active_frames(session)
     edition, segment = current_position(db, state, frames)
@@ -125,6 +127,7 @@ def finish_invocation(db, session, request, role, invocation):
     sessions = SessionStore(db)
     state = sessions.load(session)
     require_running(state)
+    require_no_pending(db, session)
     invocations = InvocationStore(db)
     frames = invocations.active_frames(session)
     if not frames or frames[-1].invocation != invocation:

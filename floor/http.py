@@ -25,6 +25,10 @@ from manuscript.drafts import DraftStore, encode
 from manuscript.proof import proof
 from manuscript.segments import DomainError, fields, name
 from production.plan import RunningPlanStore
+from reply import device as reply_device
+from reply import main as reply_main
+from reply.receipts import ReplyReceiptStore
+from reply.validation import check_fields as reply_fields
 
 
 @contextmanager
@@ -42,7 +46,8 @@ def transaction(path, write):
 
 def initialize(path):
     stores = (DraftStore, EditionHistory, EditionCatalog, SessionStore, RunningPlanStore,
-              InvocationStore, PlaybackLog, ReceiptStore, BookStore)
+              InvocationStore, PlaybackLog, ReceiptStore, BookStore,
+              ReplyReceiptStore, reply_main.ReplySlotStore, reply_device.DeviceSlotStore)
     with transaction(path, True) as db:
         for store in stores:
             db.execute(store.schema)
@@ -95,7 +100,20 @@ def route_post(db, path, data):
         return 200, invoke(db, data)
     if path == '/close':
         return 200, close_performance(db, **named_payload(data, ('session', 'request')))
+    if path == '/reply-slot':
+        return reply_main.open_slot(db, data) if data.get('action') == 'open' else route_slot_action(db, data)
+    if path == '/reply-device':
+        return reply_device.dispatch(db, data)
     raise DomainError(404, 'route_not_found')
+
+
+def route_slot_action(db, data):
+    reply_fields(data, ('action', 'session', 'request', 'slot'), ('peer_port',))
+    if data['action'] == 'withdraw':
+        return reply_main.withdraw_slot(db, data)
+    if data['action'] == 'collect':
+        return reply_main.collect_slot(db, data)
+    raise DomainError(400, 'invalid_param', detail='action')
 
 
 def positive_integer(value, position):
@@ -126,6 +144,12 @@ def route_get(db, path, data):
         if 'seq' in data:
             return 200, lookup_entry(db, identifier, positive_integer(data['seq'], 'seq'))
         return 200, book(db, identifier)
+    if path == '/reply-slot':
+        reply_fields(data, ('session', 'slot'))
+        return reply_main.get_slot(db, data['session'], data['slot'])
+    if path == '/reply-device':
+        reply_fields(data, ('session', 'slot', 'device'))
+        return reply_device.get_device(db, data['session'], data['slot'], data['device'])
     raise DomainError(404, 'route_not_found')
 
 

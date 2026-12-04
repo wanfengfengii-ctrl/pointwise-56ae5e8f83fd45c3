@@ -6,6 +6,7 @@ from floor.playback import PlaybackLog
 from floor.receipts import ReceiptStore
 from floor.sessions import SessionStore
 from manuscript.segments import DomainError
+from reply.pending import require_no_pending
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ def close_performance(db, session, request):
         return old
     sessions = SessionStore(db)
     state = sessions.load(session)
+    require_no_pending(db, session)
     frames = InvocationStore(db).active_frames(session)
     if frames or not state.done:
         raise DomainError(409, 'performance_unfinished', detail={

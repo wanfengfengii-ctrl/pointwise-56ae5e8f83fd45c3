@@ -2,6 +2,7 @@ from dataclasses import asdict, dataclass
 
 from manuscript.calls import resolve_call_site
 from manuscript.segments import TextOrigin
+from reply.origins import freeze_reply_origin, is_reply_origin
 
 
 @dataclass(frozen=True)
@@ -11,6 +12,9 @@ class ArchivedOrigin(TextOrigin):
 
 def freeze_origin(entry, edition):
     origin = entry.origin
+    if is_reply_origin(origin):
+        # 问答实读不落在稿本段上，锚定提问所在正式稿的校样，保留问答自身原执。
+        return freeze_reply_origin(origin, edition.proof['proof'])
     segment = edition.index.sections.get(origin.owner, {}).get(origin.point)
     if segment is None or edition.origin(segment, origin.kind) != origin:
         raise RuntimeError(f'Missing original location for playback {entry.session}/{entry.seq}')

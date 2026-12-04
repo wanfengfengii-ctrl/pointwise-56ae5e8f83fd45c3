@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass
 
 from manuscript.drafts import encode
 from manuscript.segments import TextOrigin
+from reply.origins import REPLY_KINDS, ReplyOrigin
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,11 @@ class SpokenEntry:
     @classmethod
     def decode(cls, value):
         data = json.loads(value)
-        data['origin'] = TextOrigin(**data['origin'])
+        origin_data = data['origin']
+        if origin_data.get('kind') in REPLY_KINDS:
+            data['origin'] = ReplyOrigin(**origin_data)
+        else:
+            data['origin'] = TextOrigin(**origin_data)
         return cls(**data)
 
 
