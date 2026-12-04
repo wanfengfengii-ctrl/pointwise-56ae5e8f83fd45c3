@@ -1,0 +1,28 @@
+{
+  "score": "river",
+  "version": "V1",
+  "scenes": [
+    {
+      "id": "bridge",
+      "segments": [
+        {"point": "B", "id": "call-b", "call": {"id": "B", "talk": "H", "return_to": "RB", "role": "relay", "return_text": "回到石桥"}},
+        {"point": "RB", "id": 4, "role": "relay", "text": "桥下收束"}
+      ]
+    },
+    {
+      "id": "bank",
+      "segments": [
+        {"point": "intro", "id": 30, "role": "lead", "text": "沿河开场"},
+        {"point": "A", "id": "call-a", "call": {"id": "A", "talk": "H", "return_to": "RA", "role": "lead", "return_text": "回到河岸"}},
+        {"point": "skipped", "id": 90, "role": "lead", "text": "未选读"},
+        {"point": "RA", "id": 10, "role": "lead", "text": "再看河岸"}
+      ]
+    }
+  ],
+  "scene_order": ["bank", "bridge"],
+  "talks": {
+    "H": [{"point": "h", "id": 4, "role": "lead", "text": "河桥导赏"}]
+  },
+  "cast": {"lead": "江晴", "relay": "周桥"},
+  "breaks": {"bridge": "handoff"}
+}

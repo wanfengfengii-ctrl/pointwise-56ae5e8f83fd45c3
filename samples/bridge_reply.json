@@ -1,0 +1,17 @@
+{
+  "score": "bridge-question",
+  "version": "V1",
+  "scene_order": ["bridge"],
+  "scenes": [
+    {
+      "id": "bridge",
+      "segments": [
+        {"point": "Q", "id": 1, "role": "host", "text": "请说说那座桥"},
+        {"point": "N", "id": 2, "role": "host", "text": "接回正文"}
+      ]
+    }
+  ],
+  "talks": {},
+  "cast": {"host": "主持人"},
+  "breaks": {}
+}
